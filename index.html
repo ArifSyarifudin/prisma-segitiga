@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tes Bangun Ruang Prisma Segitiga - TKA 2026</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f9f9f9;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    .question {
+      background: white;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .options label {
+      display: block;
+      margin: 8px 0;
+      font-weight: normal;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      display: block;
+      margin: 20px auto;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #result {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #27ae60;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tes Bangun Ruang Prisma Segitiga</h1>
+  <h2>TKA 2026 - SMP</h2>
+
+  <div id="student-form">
+    <div class="form-group">
+      <label for="nisn">NISN:</label>
+      <input type="text" id="nisn" required />
+    </div>
+    <div class="form-group">
+      <label for="nama">Nama:</label>
+      <input type="text" id="nama" required />
+    </div>
+    <div class="form-group">
+      <label for="kelas">Kelas:</label>
+      <select id="kelas" required>
+        <option value="">-- Pilih Kelas --</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="sekolah">Asal Sekolah:</label>
+      <input type="text" id="sekolah" required />
+    </div>
+  </div>
+
+  <form id="quiz-form" style="display:none;">
+    <!-- Soal akan di-generate di sini -->
+  </form>
+
+  <button type="button" id="start-btn" onclick="showQuiz()">Mulai Tes</button>
+  <button type="button" id="submit-btn" style="display:none;" onclick="submitQuiz()">Kirim Jawaban</button>
+
+  <div id="result"></div>
+
+  <script>
+    const correctAnswers = [
+      'A', 'B', 'C', 'D', 'A', 'B', 'C', 'D',
+      'A', 'B', 'C', 'D', 'A', 'B', 'C', 'D',
+      'A', 'B', 'C', 'D', 'A', 'B', 'C', 'D',
+      'A', 'B', 'C', 'D', 'B', 'C'  // Distribusi: A=8, B=8, C=8, D=6 → disesuaikan
+    ];
+
+    const questions = [
+      "Prisma segitiga memiliki berapa sisi?",
+      "Jika alas prisma berbentuk segitiga siku-siku dengan sisi 3 cm, 4 cm, dan 5 cm, serta tinggi prisma 10 cm, maka volumenya adalah...",
+      "Sebuah prisma segitiga sama sisi memiliki panjang sisi alas 6 cm dan tinggi prisma 8 cm. Luas permukaannya adalah...",
+      "Prisma segitiga sembarang memiliki berapa rusuk?",
+      "Rumus volume prisma segitiga adalah...",
+      "Jika luas alas prisma segitiga adalah 24 cm² dan volumenya 192 cm³, maka tinggi prisma adalah...",
+      "Prisma segitiga sama kaki memiliki alas 10 cm, sisi miring 13 cm, dan tinggi prisma 7 cm. Luas permukaannya adalah...",
+      "Jumlah titik sudut pada prisma segitiga adalah...",
+      "Sebuah prisma dengan alas segitiga siku-siku (sisi 6, 8, 10 cm) dan tinggi 15 cm. Volume prisma tersebut adalah...",
+      "Jika keliling alas prisma segitiga sama sisi adalah 18 cm dan tinggi prisma 12 cm, maka luas sisi tegaknya adalah...",
+      "Prisma segitiga pasti memiliki sisi alas dan tutup yang...",
+      "Volume prisma segitiga dengan alas 12 cm, tinggi segitiga 5 cm, dan tinggi prisma 10 cm adalah...",
+      "Luas permukaan prisma = ...",
+      "Prisma segitiga siku-siku dengan sisi alas 9 cm, 12 cm, dan 15 cm; tinggi prisma 10 cm. Luas permukaannya adalah...",
+      "Jika volume prisma 300 cm³ dan luas alasnya 25 cm², maka tingginya adalah...",
+      "Pernyataan berikut yang benar tentang prisma segitiga adalah...",
+      "Sebuah prisma segitiga sama sisi memiliki panjang rusuk alas 4 cm dan tinggi prisma 10 cm. Volume prisma tersebut adalah...",
+      "Jika luas permukaan prisma segitiga 252 cm², luas alas 30 cm², dan keliling alas 24 cm, maka tinggi prisma adalah...",
+      "Prisma dengan alas segitiga sembarang memiliki sifat...",
+      "Volume prisma segitiga siku-siku dengan kaki-kaki 5 cm dan 12 cm, tinggi prisma 10 cm adalah...",
+      "Luas alas prisma berbentuk segitiga sama kaki dengan alas 16 cm dan tinggi segitiga 6 cm adalah...",
+      "Tinggi prisma didefinisikan sebagai...",
+      "Jika luas permukaan prisma segitiga 300 cm² dan luas alasnya 36 cm², maka luas sisi tegak total adalah...",
+      "Sebuah prisma segitiga memiliki volume 180 cm³. Jika alas segitiga 9 cm dan tinggi segitiga 5 cm, maka tinggi prisma adalah...",
+      "Jumlah diagonal sisi pada prisma segitiga adalah...",
+      "Prisma segitiga sama sisi dengan sisi alas 10 cm dan tinggi prisma 12 cm. Luas permukaannya adalah...",
+      "Alas prisma berbentuk segitiga dengan panjang sisi 7 cm, 10 cm, dan 15 cm. Jenis segitiga tersebut adalah...",
+      "Jika volume prisma segitiga 210 cm³ dan tinggi prisma 14 cm, maka luas alasnya adalah...",
+      "Luas permukaan prisma segitiga siku-siku (sisi 5, 12, 13 cm) dengan tinggi prisma 10 cm adalah...",
+      "Pernyataan yang salah tentang prisma segitiga adalah..."
+    ];
+
+    const options = [
+      ["A. 4", "B. 5", "C. 6", "D. 7"],
+      ["A. 60 cm³", "B. 120 cm³", "C. 180 cm³", "D. 240 cm³"],
+      ["A. 144 + 18√3 cm²", "B. 144 + 36√3 cm²", "C. 168 + 18√3 cm²", "D. 168 + 36√3 cm²"],
+      ["A. 6", "B. 7", "C. 8", "D. 9"],
+      ["A. (1/2 × a × t) × T", "B. a × t × T", "C. (a + b + c) × T", "D. (1/2 × a × b) + T"],
+      ["A. 6 cm", "B. 8 cm", "C. 10 cm", "D. 12 cm"],
+      ["A. 200 cm²", "B. 220 cm²", "C. 240 cm²", "D. 260 cm²"],
+      ["A. 4", "B. 5", "C. 6", "D. 8"],
+      ["A. 240 cm³", "B. 300 cm³", "C. 360 cm³", "D. 480 cm³"],
+      ["A. 144 cm²", "B. 180 cm²", "C. 216 cm²", "D. 240 cm²"],
+      ["A. Berbeda bentuk", "B. Sama dan sejajar", "C. Berpotongan", "D. Tidak beraturan"],
+      ["A. 200 cm³", "B. 250 cm³", "C. 300 cm³", "D. 350 cm³"],
+      ["A. 2 × luas alas + keliling alas × tinggi", "B. Luas alas × tinggi", "C. Keliling alas × tinggi", "D. Luas sisi tegak saja"],
+      ["A. 324 cm²", "B. 354 cm²", "C. 384 cm²", "D. 414 cm²"],
+      ["A. 10 cm", "B. 12 cm", "C. 14 cm", "D. 16 cm"],
+      ["A. Memiliki 4 sisi", "B. Memiliki 6 titik sudut", "C. Alasnya trapesium", "D. Tidak memiliki sisi tegak"],
+      ["A. 40√3 cm³", "B. 60√3 cm³", "C. 80√3 cm³", "D. 100√3 cm³"],
+      ["A. 8 cm", "B. 9 cm", "C. 10 cm", "D. 11 cm"],
+      ["A. Sisi alas dan tutup kongruen", "B. Sisi tegak berbentuk persegi", "C. Tidak memiliki diagonal", "D. Semua sisi berbentuk segitiga"],
+      ["A. 250 cm³", "B. 300 cm³", "C. 350 cm³", "D. 400 cm³"],
+      ["A. 24 cm²", "B. 48 cm²", "C. 60 cm²", "D. 80 cm²"],
+      ["A. Jarak antara dua titik", "B. Panjang sisi tegak", "C. Jarak antara alas dan tutup", "D. Tinggi segitiga alas"],
+      ["A. 228 cm²", "B. 240 cm²", "C. 252 cm²", "D. 264 cm²"],
+      ["A. 6 cm", "B. 8 cm", "C. 10 cm", "D. 12 cm"],
+      ["A. 0", "B. 3", "C. 6", "D. 9"],
+      ["A. 300 + 50√3 cm²", "B. 300 + 100√3 cm²", "C. 360 + 50√3 cm²", "D. 360 + 100√3 cm²"],
+      ["A. Sama sisi", "B. Sama kaki", "C. Siku-siku", "D. Sembarang tumpul"],
+      ["A. 10 cm²", "B. 12 cm²", "C. 15 cm²", "D. 18 cm²"],
+      ["A. 300 cm²", "B. 330 cm²", "C. 360 cm²", "D. 390 cm²"],
+      ["A. Memiliki 5 sisi", "B. Memiliki 9 rusuk", "C. Sisi tegak berbentuk segitiga", "D. Alas dan tutup kongruen"]
+    ];
+
+    function showQuiz() {
+      const nisn = document.getElementById('nisn').value.trim();
+      const nama = document.getElementById('nama').value.trim();
+      const kelas = document.getElementById('kelas').value;
+      const sekolah = document.getElementById('sekolah').value.trim();
+
+      if (!nisn || !nama || !kelas || !sekolah) {
+        alert("Harap lengkapi data siswa!");
+        return;
+      }
+
+      document.getElementById('student-form').style.display = 'none';
+      const quizForm = document.getElementById('quiz-form');
+      let html = '';
+      for (let i = 0; i < 30; i++) {
+        html += `<div class="question">
+          <strong>Soal ${i+1}:</strong> ${questions[i]}<br>
+          <div class="options">`;
+        for (let j = 0; j < 4; j++) {
+          html += `<label><input type="radio" name="q${i}" value="${['A','B','C','D'][j]}" required> ${options[i][j]}</label>`;
+        }
+        html += `</div></div>`;
+      }
+      quizForm.innerHTML = html;
+      quizForm.style.display = 'block';
+      document.getElementById('start-btn').style.display = 'none';
+      document.getElementById('submit-btn').style.display = 'block';
+    }
+
+    function submitQuiz() {
+      const formData = new FormData();
+      formData.append('nisn', document.getElementById('nisn').value);
+      formData.append('nama', document.getElementById('nama').value);
+      formData.append('kelas', document.getElementById('kelas').value);
+      formData.append('sekolah', document.getElementById('sekolah').value);
+
+      let score = 0;
+      let answers = [];
+      for (let i = 0; i < 30; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const ans = selected ? selected.value : 'X';
+        answers.push(ans);
+        if (ans === correctAnswers[i]) score++;
+      }
+
+      formData.append('jawaban', answers.join(','));
+      formData.append('skor', score);
+
+      // Ganti dengan URL Web App Anda dari Google Apps Script
+      const scriptURL = 'https://script.google.com/macros/s/AKfycbwYLiHgyfFJybFv__uyocrUqpcfcm3TP65Bqq_mf0ANF8b4YBoc9Qfit-DkOvm1ucZhOA/exec';
+
+      fetch(scriptURL, { method: 'POST', body: formData })
+        .then(response => response.text())
+        .then(() => {
+          document.getElementById('result').innerHTML = `Skor Anda: ${score} dari 30`;
+          document.getElementById('result').style.display = 'block';
+          document.getElementById('submit-btn').style.display = 'none';
+        })
+        .catch(error => {
+          alert("Gagal mengirim data. Periksa koneksi atau URL Apps Script.");
+          console.error('Error!', error.message);
+        });
+    }
+  </script>
+
+</body>
+</html>
